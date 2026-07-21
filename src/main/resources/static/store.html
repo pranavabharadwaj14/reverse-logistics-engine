@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA Athletic | Premium Performance Gear</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-neutral-50 text-neutral-900 min-h-screen font-sans antialiased">
+
+    <div class="bg-black text-white text-center py-2 text-xs font-mono tracking-widest uppercase">
+        Complimentary Premium Shipping on Orders Over $150
+    </div>
+
+    <header class="bg-white/80 backdrop-blur-md border-b border-neutral-200 sticky top-0 z-50 px-8 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-8">
+            <span class="text-xl font-black tracking-tighter text-black">A U R A</span>
+            <nav class="hidden md:flex space-x-6 text-sm font-medium text-neutral-600">
+                <a href="#" class="hover:text-black transition">New Arrivals</a>
+                <a href="#" class="hover:text-black transition">Strength</a>
+                <a href="#" class="hover:text-black transition">Recovery</a>
+            </nav>
+        </div>
+
+        <div class="flex items-center space-x-4 bg-neutral-100 p-1.5 rounded-full border border-neutral-200">
+            <select id="customerProfile" onchange="updateProfileBadge()" class="bg-transparent font-semibold text-xs text-neutral-700 focus:outline-none cursor-pointer px-3 py-1">
+                <option value="genuine">Customer: Alex Moore (Low Return History)</option>
+                <option value="fraudulent">Customer: Chris Vance (High Return History)</option>
+            </select>
+            <div id="profileBadge" class="bg-emerald-600 text-white text-[10px] font-mono tracking-wider uppercase px-3 py-1 rounded-full shadow-xs">Low Risk Profile</div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-8 grid grid-cols-1 lg:grid-cols-3 gap-12">
+        
+        <section class="lg:col-span-2 space-y-6">
+            <div class="flex justify-between items-baseline border-b border-neutral-200 pb-4">
+                <h2 class="text-2xl font-bold tracking-tight text-neutral-900">Elite Training System</h2>
+                <span class="text-xs text-neutral-400 font-mono">Showing 3 Exclusive Items</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="group bg-white rounded-3xl border border-neutral-200 p-4 shadow-xs transition hover:shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="bg-neutral-100 rounded-2xl h-48 flex items-center justify-center text-5xl mb-4 group-hover:scale-[1.02] transition duration-300">🏋️‍♀️</div>
+                        <span class="text-[10px] font-mono text-blue-600 uppercase tracking-widest font-bold">Strength Core</span>
+                        <h3 class="font-bold text-lg text-neutral-900 mt-1">Pro-Series Dumbbell Set</h3>
+                        <p class="text-xs text-neutral-500 mt-1">Impact-resistant premium urethane-coated bells with anti-slip alloy knurling grips.</p>
+                    </div>
+                    <div class="flex justify-between items-center mt-6 pt-3 border-t border-neutral-100">
+                        <span class="text-lg font-black text-black">$249.00</span>
+                        <button onclick="addToCart('Pro-Series Dumbbell Set', 249.00, 'ELECTRONICS')" class="bg-black hover:bg-neutral-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">Add to Bag</button>
+                    </div>
+                </div>
+
+                <div class="group bg-white rounded-3xl border border-neutral-200 p-4 shadow-xs transition hover:shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="bg-neutral-100 rounded-2xl h-48 flex items-center justify-center text-5xl mb-4 group-hover:scale-[1.02] transition duration-300">🥋</div>
+                        <span class="text-[10px] font-mono text-emerald-600 uppercase tracking-widest font-bold">Apparel / Tech</span>
+                        <h3 class="font-bold text-lg text-neutral-900 mt-1">AeroKnit Training Hoodie</h3>
+                        <p class="text-xs text-neutral-500 mt-1">Engineered thermal compression microfibers that dynamically adapt to core output.</p>
+                    </div>
+                    <div class="flex justify-between items-center mt-6 pt-3 border-t border-neutral-100">
+                        <span class="text-lg font-black text-black">$120.00</span>
+                        <button onclick="addToCart('AeroKnit Training Hoodie', 120.00, 'APPAREL')" class="bg-black hover:bg-neutral-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">Add to Bag</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-8">
+            <div class="bg-white rounded-3xl border border-neutral-200 p-6 shadow-xs">
+                <div class="flex justify-between items-baseline border-b border-neutral-100 pb-4 mb-4">
+                    <h3 class="font-bold text-lg text-black">Shopping Bag</h3>
+                    <span id="cartCount" class="text-xs font-mono font-bold bg-neutral-100 px-2.5 py-0.5 rounded-full text-neutral-600">0 Items</span>
+                </div>
+
+                <div id="cartItems" class="divide-y divide-neutral-100 max-h-60 overflow-y-auto py-2">
+                    <p class="text-neutral-400 text-center text-xs py-8">Your premium shopping bag is currently empty.</p>
+                </div>
+
+                <div class="border-t border-neutral-100 pt-4 mt-4 space-y-2">
+                    <div class="flex justify-between text-xs text-neutral-500">
+                        <span>Estimated Shipping</span>
+                        <span class="font-mono text-emerald-600">FREE</span>
+                    </div>
+                    <div class="flex justify-between items-baseline pt-2">
+                        <span class="font-bold text-sm text-neutral-900">Total Value:</span>
+                        <span id="cartTotal" class="text-2xl font-black text-black">$0.00</span>
+                    </div>
+                </div>
+
+                <button onclick="processCheckout()" id="checkoutBtn" disabled class="w-full bg-neutral-300 text-white font-bold py-3.5 rounded-2xl mt-6 cursor-not-allowed text-xs uppercase tracking-widest transition duration-300">
+                    Authorize Secure Checkout
+                </button>
+            </div>
+
+            <div id="returnPortal" class="hidden bg-white rounded-3xl border border-neutral-200 p-6 shadow-xl border-t-4 border-black transition-all duration-300">
+                <div class="flex items-center space-x-2 text-black font-bold text-sm mb-2">
+                    <span>🔄</span> <h4>AURA Post-Purchase Claims Portal</h4>
+                </div>
+                <p class="text-xs text-neutral-500 mb-6">Order reference <span id="placedOrderId" class="font-mono font-bold text-black"></span> is fully verified. Select an item below to file a processing claim request.</p>
+                
+                <form onsubmit="executeReturnRequest(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1">Item to Return</label>
+                        <select id="returnItemSelect" class="w-full bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2.5 text-xs text-neutral-900 focus:outline-none focus:border-black"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1">Reason for Claim Return</label>
+                        <select id="returnCondition" class="w-full bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2.5 text-xs text-neutral-900 focus:outline-none focus:border-black">
+                            <option value="UNOPENED">Unopened / Original Factory Packaging</option>
+                            <option value="DAMAGED">Damaged / Defective Performance Issue</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-neutral-950 hover:bg-neutral-800 text-white font-bold py-3 rounded-xl text-xs uppercase tracking-widest transition shadow-sm">
+                        Submit Return Authorization
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let cart = [];
+        let activeOrder = null;
+
+        const profiles = {
+            genuine: { id: 'CUST-ALEX-77', priorReturns: 1, totalOrders: 10, badge: 'Low Risk Profile', color: 'bg-emerald-600' },
+            fraudulent: { id: 'CUST-CHRIS-99', priorReturns: 4, totalOrders: 5, badge: 'High Risk Profile', color: 'bg-red-600' }
+        };
+
+        function updateProfileBadge() {
+            const current = profiles[document.getElementById('customerProfile').value];
+            const badge = document.getElementById('profileBadge');
+            badge.innerText = current.badge;
+            badge.className = `text-white text-[10px] font-mono tracking-wider uppercase px-3 py-1 rounded-full shadow-xs ${current.color}`;
+        }
+
+        function addToCart(name, price, category) {
+            cart.push({ name, price, category });
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            container.innerHTML = '';
+            
+            if(cart.length === 0) {
+                container.innerHTML = '<p class="text-neutral-400 text-center text-xs py-8">Your premium shopping bag is currently empty.</p>';
+                checkoutBtn.disabled = true;
+                checkoutBtn.className = "w-full bg-neutral-300 text-white font-bold py-3.5 rounded-2xl mt-6 cursor-not-allowed text-xs uppercase tracking-widest transition duration-300";
+                return;
+            }
+
+            checkoutBtn.disabled = false;
+            checkoutBtn.className = "w-full bg-black hover:bg-neutral-800 text-white font-bold py-3.5 rounded-2xl mt-6 cursor-pointer text-xs uppercase tracking-widest transition duration-300 shadow-sm";
+
+            let sum = 0;
+            cart.forEach((item, index) => {
+                sum += item.price;
+                container.innerHTML += `
+                    <div class="flex justify-between items-center py-3">
+                        <div>
+                            <p class="font-bold text-neutral-900 text-xs">${item.name}</p>
+                            <span class="text-[9px] font-mono text-neutral-400 uppercase tracking-wider">${item.category}</span>
+                        </div>
+                        <span class="font-mono font-bold text-neutral-900 text-xs">$${item.price.toFixed(2)}</span>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('cartCount').innerText = `${cart.length} Items`;
+            document.getElementById('cartTotal').innerText = `$${sum.toFixed(2)}`;
+        }
+
+        function processCheckout() {
+            const generatedId = 'AUR-' + Math.floor(100000 + Math.random() * 900000);
+            activeOrder = {
+                orderId: generatedId,
+                items: [...cart]
+            };
+
+            document.getElementById('placedOrderId').innerText = generatedId;
+            const selectEl = document.getElementById('returnItemSelect');
+            selectEl.innerHTML = '';
+            activeOrder.items.forEach(i => {
+                selectEl.innerHTML += `<option value="${i.category}">${i.name}</option>`;
+            });
+
+            document.getElementById('returnPortal').classList.remove('hidden');
+            cart = [];
+            renderCart();
+        }
+
+        async function executeReturnRequest(event) {
+            event.preventDefault();
+            const profileKey = document.getElementById('customerProfile').value;
+            const customer = profiles[profileKey];
+            const selectEl = document.getElementById('returnItemSelect');
+
+            const payload = {
+                orderId: activeOrder.orderId,
+                customerId: customer.id,
+                itemCategory: selectEl.value,
+                itemCondition: document.getElementById('returnCondition').value,
+                priorReturns: customer.priorReturns,
+                totalOrdersForCustomer: customer.totalOrders
+            };
+
+            try {
+                const response = await fetch('/api/rma', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Tenant-ID': 'tenant-a' // Route seamlessly under authorized context
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    alert('Return claims payload securely received by reverse operations engine context.');
+                    document.getElementById('returnPortal').classList.add('hidden');
+                } else {
+                    alert('Transmission connection dropped. Confirm active server configurations.');
+                }
+            } catch(e) {
+                console.error(e);
+            }
+        }
+    </script>
+</body>
+</html>

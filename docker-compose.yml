@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # Container 1: PostgreSQL Database with health monitoring
+  postgres:
+    image: postgres:17-alpine
+    container_name: reverse-logistics-db
+    environment:
+      POSTGRES_DB: reverse_logistics
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reverse_logistics"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Container 2: Spring Boot Application Engine
+  app:
+    build: .
+    container_name: reverse-logistics-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/reverse_logistics
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

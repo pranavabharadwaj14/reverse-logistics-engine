@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Supply Chain Control Console</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+    <nav class="bg-slate-900 border-b border-slate-800 px-8 py-4 flex justify-between items-center shadow-lg">
+        <div class="flex items-center space-x-3">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-2.5 rounded-xl font-black text-white tracking-widest">🔄 NEXUS SUPPLY CHAIN</div>
+            <div>
+                <span class="text-lg font-bold block text-white">Reverse Logistics Control Tower</span>
+                <span class="text-xs text-slate-400 block -mt-1 font-mono">Multi-Tenant Dynamic Rebalancing Core</span>
+            </div>
+        </div>
+        
+        <div class="flex items-center space-x-3 bg-slate-950 px-4 py-2 rounded-xl border border-slate-800">
+            <label for="tenantSelector" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Active Enterprise Tenant:</label>
+            <select id="tenantSelector" onchange="loadDashboardData()" class="bg-slate-900 text-blue-400 font-bold focus:outline-none cursor-pointer rounded px-2 py-1 border border-slate-700">
+                <option value="tenant-a">Brand A (Nike Account)</option>
+                <option value="tenant-b">Brand B (Adidas Account)</option>
+            </select>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-8 space-y-8">
+        
+        <section class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-sm relative overflow-hidden">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Dispatched Pipeline</p>
+                <p id="statTotal" class="text-4xl font-black mt-2 text-white">0</p>
+                <div class="absolute bottom-0 right-0 w-24 h-24 bg-blue-600/5 rounded-full -mr-5 -mb-5"></div>
+            </div>
+            <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-sm relative overflow-hidden">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Fraud Risk Holds Pending</p>
+                <p id="statFlagged" class="text-4xl font-black mt-2 text-amber-500">0</p>
+                <div class="absolute bottom-0 right-0 w-24 h-24 bg-amber-500/5 rounded-full -mr-5 -mb-5"></div>
+            </div>
+            <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-sm relative overflow-hidden">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Automated Circular Rebalances</p>
+                <p id="statApproved" class="text-4xl font-black mt-2 text-emerald-500">0</p>
+                <div class="absolute bottom-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full -mr-5 -mb-5"></div>
+            </div>
+            <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-sm relative overflow-hidden">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Estimated Waste Reductions</p>
+                <p id="statSavings" class="text-4xl font-black mt-2 text-blue-400">$0.00</p>
+                <div class="absolute bottom-0 right-0 w-24 h-24 bg-blue-400/5 rounded-full -mr-5 -mb-5"></div>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-md h-fit">
+                <h3 class="text-sm font-bold border-b border-slate-800 pb-3 mb-4 uppercase tracking-wider text-slate-300">Circular Routing Breakdown</h3>
+                <div class="w-full h-64 flex items-center justify-center">
+                    <canvas id="routingChart"></canvas>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-md">
+                <h3 class="text-sm font-bold border-b border-slate-800 pb-3 mb-4 uppercase tracking-wider text-slate-300">Live Logistics Triage Queue</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase font-mono tracking-widest">
+                                <th class="pb-3 font-semibold">Order Token</th>
+                                <th class="pb-3 font-semibold">Risk Engine</th>
+                                <th class="pb-3 font-semibold text-center">Triage State</th>
+                                <th class="pb-3 font-semibold text-right">Target Supply Destination</th>
+                                <th class="pb-3 font-semibold text-right">Audit</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rmaTableBody" class="divide-y divide-slate-800/60 text-sm">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const API_BASE = '/api/rma';
+        let supplyChart = null;
+
+        async function loadDashboardData() {
+            const activeTenant = document.getElementById('tenantSelector').value;
+            const tableBody = document.getElementById('rmaTableBody');
+            tableBody.innerHTML = `<tr><td colspan="5" class="py-4 text-center font-mono text-xs text-slate-500">Querying isolated relational nodes...</td></tr>`;
+
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'GET',
+                    headers: { 'X-Tenant-ID': activeTenant }
+                });
+
+                if (!response.ok) throw new Error('Isolation breach security block triggered.');
+                const rmas = await response.json();
+
+                // 1. Calculate Core Financial Savings Matrices ($18.50 average logistics recovery savings)
+                const totalCount = rmas.length;
+                const fraudCount = rmas.filter(r => r.status === 'FLAGGED_FOR_REVIEW').length;
+                const standardCount = totalCount - fraudCount;
+                const trackingSavings = (standardCount * 18.50).toFixed(2);
+
+                document.getElementById('statTotal').innerText = totalCount;
+                document.getElementById('statFlagged').innerText = fraudCount;
+                document.getElementById('statApproved').innerText = standardCount;
+                document.getElementById('statSavings').innerText = `$${trackingSavings}`;
+
+                // 2. Clear and Render Dynamic Data rows
+                tableBody.innerHTML = '';
+                if(rmas.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="5" class="py-12 text-center font-mono text-xs text-slate-600">No telemetry data returned for this isolated tenant entity.</td></tr>`;
+                    updateChartData(0, 0, 0);
+                    return;
+                }
+
+                let eastCoast = 0, westCoast = 0, vault = 0;
+
+                rmas.forEach(rma => {
+                    const isFraud = rma.status === 'FLAGGED_FOR_REVIEW';
+                    const badgeColor = isFraud ? 'text-amber-400 bg-amber-500/10 border-amber-500/20' : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+                    
+                    if (rma.routingDestination.includes('EAST')) eastCoast++;
+                    if (rma.routingDestination.includes('WEST')) westCoast++;
+                    if (rma.routingDestination.includes('VAULT')) vault++;
+
+                    let actionBtn = '';
+                    if (isFraud) {
+                        actionBtn = `<button onclick="overrideInspection('${rma.id}')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-2 py-1 rounded transition">Audit Pass</button>`;
+                    } else {
+                        actionBtn = `<span class="text-xs text-slate-500 font-mono">Auto-Sync</span>`;
+                    }
+
+                    tableBody.innerHTML += `
+                        <tr class="hover:bg-slate-900/40 transition">
+                            <td class="py-4 font-mono text-xs font-semibold text-slate-300">${rma.orderId}</td>
+                            <td class="py-4 font-mono text-xs text-slate-400">${rma.riskScore}% Factor</td>
+                            <td class="py-4 text-center"><span class="px-2.5 py-0.5 rounded-md border text-xs font-mono tracking-tight ${badgeColor}">${rma.status}</span></td>
+                            <td class="py-4 text-right font-bold text-blue-400 font-mono text-xs">${rma.routingDestination}</td>
+                            <td class="py-4 text-right">${actionBtn}</td>
+                        </tr>
+                    `;
+                });
+
+                updateChartData(eastCoast, westCoast, vault);
+
+            } catch (error) {
+                console.error(error);
+                tableBody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-red-500 font-bold font-mono">CRITICAL: Security Subsystem Isolation Active Block.</td></tr>`;
+            }
+        }
+
+        async function overrideInspection(rmaId) {
+            const activeTenant = document.getElementById('tenantSelector').value;
+            if(!confirm("Execute physical warehouse inspection check override? This clears the fraud hold and moves item to resale forward stock.")) return;
+
+            try {
+                const response = await fetch(`/api/rma/${rmaId}/inspections`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Tenant-ID': activeTenant
+                    },
+                    body: JSON.stringify({
+                        inspectorId: 'TOWER-CONTROL-ADMIN',
+                        itemCondition: 'PASSED', // Triggers clear rules condition on the backend
+                        checklistResults: { security_override: true, physical_seal_valid: true }
+                    })
+                });
+
+                if(response.ok) {
+                    alert('Inspection overrides executed. Inventory successfully rebalanced into active pool!');
+                    loadDashboardData();
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function updateChartData(east, west, vault) {
+            const ctx = document.getElementById('routingChart').getContext('2d');
+            
+            if (supplyChart) {
+                supplyChart.destroy();
+            }
+
+            supplyChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['East Coast Resale', 'West Coast Resale', 'Security Vault / Holds'],
+                    datasets: [{
+                        data: [east, west, vault],
+                        backgroundColor: ['#2563eb', '#10b981', '#f59e0b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#94a3b8', font: { family: 'monospace', size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        window.onload = loadDashboardData;
+    </script>
+</body>
+</html>
